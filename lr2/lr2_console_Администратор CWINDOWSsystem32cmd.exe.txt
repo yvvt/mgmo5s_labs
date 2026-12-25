@@ -1,0 +1,29 @@
+Microsoft Windows [Version 10.0.26300.10251]
+(c) Корпорация Майкрософт (Microsoft Corporation). Все права защищены.
+
+C:\Users\Vov>d: & cd "D:\bmstu\5semestr\mgmo"
+
+D:\bmstu\5semestr\mgmo>labs\Scripts\activate
+
+(labs) D:\bmstu\5semestr\mgmo>python lr2.py
+D:\Program Files\Python\Python311\python.exe: can't open file 'D:\\bmstu\\5semestr\\mgmo\\lr2.py': [Errno 2] No such file or directory
+
+(labs) D:\bmstu\5semestr\mgmo>python lr2.py
+Данные: (4898, 11) (4898,)
+Подбор rho на фолде 0:
+  rho=0.01  val MSE=0.5038 MAE=0.5581
+  rho=0.05  val MSE=0.5255 MAE=0.5656
+  rho=0.1   val MSE=0.5580 MAE=0.5775
+  rho=0.5   val MSE=0.8385 MAE=0.6813
+Лучший rho: 0.01
+fold 0: Adam MSE=0.4974 MAE=0.5533 | SAM MSE=0.5038 MAE=0.5581
+fold 1: Adam MSE=0.4783 MAE=0.5381 | SAM MSE=0.4714 MAE=0.5365
+fold 2: Adam MSE=0.4984 MAE=0.5527 | SAM MSE=0.5104 MAE=0.5581
+fold 3: Adam MSE=0.4798 MAE=0.5358 | SAM MSE=0.4877 MAE=0.5400
+fold 4: Adam MSE=0.5275 MAE=0.5594 | SAM MSE=0.5294 MAE=0.5592
+
+Итог (mean±std по 5 фолдам):
+Adam: MSE=0.4963±0.0177  MAE=0.5479±0.0093
+SAM : MSE=0.5005±0.0198  MAE=0.5504±0.0100
+
+(labs) D:\bmstu\5semestr\mgmo>
