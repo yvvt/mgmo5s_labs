@@ -1,4 +1,4 @@
-import io, json, math, struct, time, zipfile, zlib
+import io, json, math, time, zipfile, zlib
 import numpy as np
 import torch, torch.nn as nn
 from PIL import Image
@@ -9,9 +9,9 @@ import matplotlib.pyplot as plt
 
 ZIP = "data/img_align_celeba.zip"
 N_TRAIN, N_VAL, SIZE = 16000, 1000, 128
-EPOCHS_MAX, PATIENCE, BATCH, LR, CLIP = 30, 5, 128, 2e-4, 5.0
+EPOCHS_MAX, PATIENCE, BATCH, LR = 22, 5, 128, 2e-4   # одинаковый лимит эпох для всех lambda
+DELTA = 0.25   # общий фиксированный шаг квантования латента (обучение = eval)
 LAMBDAS = [0.005, 0.02, 0.06, 0.15, 0.4, 1.0]
-BUDGET_H = 6
 MS_W = torch.tensor([0.0448, 0.2856, 0.3001, 0.2363]); MS_W = MS_W / MS_W.sum()
 
 def load_subset():
@@ -47,7 +47,10 @@ class VAE(nn.Module):
         h = self.enc(x)
         mu, lv = self.to_mu(h), self.to_lv(h).clamp(-8, 8)
         z = mu + torch.randn_like(mu) * (0.5 * lv).exp()
-        return self.dec(z), mu, lv
+        # STE: прямой проход — квантованный латент, обратный — градиент как через z
+        q = torch.round(z / DELTA).clamp(-127, 127)
+        zq = z + (q * DELTA - z).detach()
+        return self.dec(zq), mu, lv
 
 def kl_bits(mu, lv):
     kl = 0.5 * (mu.pow(2) + lv.exp() - 1 - lv).sum(dim=[1, 2, 3])
@@ -65,9 +68,50 @@ def to_t(a):
     return torch.from_numpy(a).permute(0, 3, 1, 2).float() / 255
 
 def quantize(mu):
-    s = mu.abs().amax(dim=[1, 2, 3], keepdim=True).clamp(min=1e-8) / 127
-    q = (mu / s).round().clamp(-127, 127).to(torch.int8)
-    return q.float() * s, q, s
+    q = (mu / DELTA).round().clamp(-127, 127).to(torch.int8)
+    return q.float() * DELTA, q
+
+def calibrate_clip(Xtr, lam=0.06):
+    """Порог обрезания = медиана норм градиента (вторая половина пилотной эпохи)."""
+    torch.manual_seed(0)
+    model = VAE(); opt = torch.optim.Adam(model.parameters(), lr=LR)
+    norms = []
+    for idx in batches(len(Xtr)):
+        x = to_t(Xtr[idx])
+        rec, mu, lv = model(x)
+        loss = lam * kl_bits(mu, lv) + (1 - msssim(rec, x))
+        opt.zero_grad(); loss.backward()
+        norms.append(float(torch.nn.utils.clip_grad_norm_(model.parameters(), float("inf"))))
+        opt.step()
+    c = float(np.median(norms[len(norms) // 2:]))
+    print(f"порог обрезания CLIP={c:.4f}", flush=True)
+    return c
+
+def classic_codecs(Xva):
+    """JPEG/WebP на той же val-выборке, BPP по реальному размеру файла."""
+    import lpips
+    lp = lpips.LPIPS(net="alex")
+    out = {}
+    for fmt in ["JPEG", "WEBP"]:
+        out[fmt] = []
+        for quality in [5, 10, 25, 50, 75]:
+            rec = np.empty_like(Xva); total = 0
+            for i, a in enumerate(Xva):
+                buf = io.BytesIO()
+                Image.fromarray(a).save(buf, fmt, quality=quality)
+                total += buf.tell()
+                rec[i] = np.asarray(Image.open(buf).convert("RGB"))
+            mse = ss = d = 0.0
+            with torch.no_grad():
+                for idx in batches(len(Xva), shuffle=False):
+                    x, y = to_t(Xva[idx]), to_t(rec[idx])
+                    mse += torch.mean((y - x) ** 2).item() * len(idx)
+                    ss += msssim(y, x).item() * len(idx)
+                    d += lp(y * 2 - 1, x * 2 - 1).sum().item()
+            n = len(Xva)
+            out[fmt].append(dict(quality=quality, bpp_file=total * 8 / (n * SIZE * SIZE),
+                                 msssim=ss / n, psnr=10 * math.log10(n / mse), lpips=d / n))
+    return out
 
 def pick_threads(Xtr):
     best_t, best_ips = 16, -1
@@ -84,7 +128,7 @@ def pick_threads(Xtr):
             rec, mu, lv = m(x)
             loss = LAMBDAS[0] * kl_bits(mu, lv) + (1 - msssim(rec, x))
             opt.zero_grad(); loss.backward()
-            torch.nn.utils.clip_grad_norm_(m.parameters(), CLIP); opt.step()
+            opt.step()
         ips = 8 * BATCH / (time.time() - t0)
         print(f"threads={t}: {ips:.0f} img/s", flush=True)
         if ips > best_ips:
@@ -93,7 +137,7 @@ def pick_threads(Xtr):
     print(f"выбрано threads={best_t}", flush=True)
     return best_ips
 
-def train_one(lam, Xtr, Xva, share_s):
+def train_one(lam, Xtr, Xva, CLIP):
     torch.manual_seed(0)
     model = VAE()
     opt = torch.optim.Adam(model.parameters(), lr=LR)
@@ -103,7 +147,7 @@ def train_one(lam, Xtr, Xva, share_s):
     for ep in range(EPOCHS_MAX):
         for idx in batches(len(Xtr)):
             x = to_t(Xtr[idx])
-            rec, mu, lv = model(x)
+            rec, mu, lv = model(x)          # декодер видит STE-квантованный латент
             loss = lam * kl_bits(mu, lv) + (1 - msssim(rec, x))
             opt.zero_grad(); loss.backward()
             gn = torch.nn.utils.clip_grad_norm_(model.parameters(), CLIP)
@@ -113,7 +157,9 @@ def train_one(lam, Xtr, Xva, share_s):
         with torch.no_grad():
             for idx in batches(len(Xva), shuffle=False):
                 x = to_t(Xva[idx])
-                rec, mu, lv = model(x)
+                _, mu, lv = model(x)
+                muq, _ = quantize(mu)       # то же квантование, что и в обучении
+                rec = model.dec(muq)
                 k = len(idx)
                 mse += torch.mean((rec - x) ** 2).item() * k
                 ss += msssim(rec, x).item() * k
@@ -128,11 +174,9 @@ def train_one(lam, Xtr, Xva, share_s):
         if ep + 1 - best_ep >= PATIENCE:
             print(f"lam={lam}: early stop на ep{ep+1} (best ep{best_ep})", flush=True)
             break
-        if time.time() - t0 > share_s:
-            print(f"lam={lam}: лимит доли бюджета на ep{ep+1}", flush=True)
-            break
     if best_state is not None:
         model.load_state_dict(best_state)
+
     import lpips
     lp = lpips.LPIPS(net="alex")
     acc = dict(mse=0.0, ss=0.0, bp=0.0, lp=0.0, bytes=0.0)
@@ -140,16 +184,16 @@ def train_one(lam, Xtr, Xva, share_s):
         for idx in batches(len(Xva), shuffle=False):
             x = to_t(Xva[idx])
             _, mu, lv = model(x)
-            muq, q, s = quantize(mu)
+            muq, q = quantize(mu)
             rec = model.dec(muq)
             k = len(idx)
             acc["mse"] += torch.mean((rec - x) ** 2).item() * k
             acc["ss"] += msssim(rec, x).item() * k
             acc["bp"] += kl_bits(mu, lv).item() * k
             acc["lp"] += lp(rec * 2 - 1, x * 2 - 1).sum().item()
-            qb = q.numpy(); sb = s.numpy().reshape(-1)
+            qb = q.numpy()
             for j in range(k):
-                acc["bytes"] += len(zlib.compress(qb[j].tobytes() + struct.pack("<f", sb[j]), 6))
+                acc["bytes"] += len(zlib.compress(qb[j].tobytes(), 9))
     n = len(Xva)
     res = dict(lam=lam, bpp_file=acc["bytes"] / n * 8 / (SIZE * SIZE), bpp_kl=acc["bp"] / n,
                msssim=acc["ss"] / n, psnr=10 * math.log10(n / acc["mse"]),
@@ -158,25 +202,26 @@ def train_one(lam, Xtr, Xva, share_s):
     torch.save(model.state_dict(), f"lr4_model_lam{lam}.pt")
     with torch.no_grad():
         x = to_t(Xva[:4]); _, mu, _ = model(x)
-        muq, _, _ = quantize(mu); rec = model.dec(muq)
-    fig, ax = plt.subplots(2, 4, figsize=(8, 4.2))
-    for j in range(4):
-        ax[0, j].imshow(x[j].permute(1, 2, 0)); ax[0, j].axis("off")
-        ax[1, j].imshow(rec[j].permute(1, 2, 0).clamp(0, 1)); ax[1, j].axis("off")
-    fig.suptitle(f"lambda={lam}: оригинал / восстановление из int8-латента")
-    fig.tight_layout(); fig.savefig(f"lr4_recon_lam{lam}.png", dpi=130); plt.close(fig)
+        muq, _ = quantize(mu); rec = model.dec(muq)
+        fig, ax = plt.subplots(2, 4, figsize=(8, 4.2))
+        for j in range(4):
+            ax[0, j].imshow(x[j].permute(1, 2, 0)); ax[0, j].axis("off")
+            ax[1, j].imshow(rec[j].permute(1, 2, 0).clamp(0, 1)); ax[1, j].axis("off")
+        fig.suptitle(f"lambda={lam}: оригинал / восстановление из int8-латента")
+        fig.tight_layout(); fig.savefig(f"lr4_recon_lam{lam}.png", dpi=130); plt.close(fig)
     return res
 
 def main():
     X = load_subset()
     Xtr, Xva = X[:N_TRAIN], X[N_TRAIN:]
     pick_threads(Xtr)
-    deadline = time.time() + BUDGET_H * 3600
+    clip = calibrate_clip(Xtr)
     results = []
-    for i, lam in enumerate(LAMBDAS):
-        share = max(120, (deadline - time.time()) / (len(LAMBDAS) - i))
-        print(f"\n=== lambda={lam}, доля бюджета {share/60:.1f} мин ===", flush=True)
-        results.append(train_one(lam, Xtr, Xva, share))
+    for lam in LAMBDAS:
+        print(f"\n=== lambda={lam} ===", flush=True)
+        results.append(train_one(lam, Xtr, Xva, clip))
+    codecs = classic_codecs(Xva)
+    with open("lr4_codecs.json", "w") as f: json.dump(codecs, f, indent=2)
     with open("lr4_results.json", "w") as f: json.dump(results, f, indent=2)
     with open("lr4_results.csv", "w") as f:
         f.write("lambda,bpp_file,bpp_kl,ms_ssim,psnr,lpips,clip_frac,best_epoch,minutes\n")
@@ -186,10 +231,13 @@ def main():
                     f"{r['best_epoch']},{r['minutes']:.1f}\n")
     fig, axs = plt.subplots(1, 3, figsize=(13, 4))
     for ax, key, name in zip(axs, ["msssim", "psnr", "lpips"], ["MS-SSIM", "PSNR, дБ", "LPIPS"]):
-        ax.plot([r["bpp_file"] for r in results], [r[key] for r in results], "o-")
+        ax.plot([r["bpp_file"] for r in results], [r[key] for r in results], "o-", label="VAE")
+        for fmt, pts in codecs.items():
+            ax.plot([p["bpp_file"] for p in pts], [p[key] for p in pts], "s--", label=fmt)
+        ax.legend()
         for r in results:
             ax.annotate(f"λ={r['lam']}", (r["bpp_file"], r[key]), fontsize=8)
-        ax.set_xlabel("BPP (файловый, int8+zlib)"); ax.set_ylabel(name); ax.grid(alpha=0.3)
+        ax.set_xlabel("BPP (размер файла, бит/пиксель)"); ax.set_ylabel(name); ax.grid(alpha=0.3)
     fig.tight_layout(); fig.savefig("lr4_rd.png", dpi=150)
     print("\nИтог:")
     for r in results:

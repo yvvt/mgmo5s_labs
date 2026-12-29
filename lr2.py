@@ -1,14 +1,14 @@
 import numpy as np, pandas as pd, torch, torch.nn as nn
-from sklearn.model_selection import KFold
+from sklearn.model_selection import KFold, train_test_split
 from sklearn.preprocessing import StandardScaler
 
-df = pd.read_csv("data/wine/winequality-white.csv", sep=";")   # разделитель ';' !
+df = pd.read_csv("data/wine/winequality-white.csv", sep=";")
 X = df.drop(columns=["quality"]).to_numpy(np.float32)
 y = df["quality"].to_numpy(np.float32)
 print("Данные:", X.shape, y.shape)
 
 EPOCHS, BATCH, LR = 80, 256, 1e-3
-RHOS = [0.01, 0.05, 0.1, 0.5]
+RHOS = [0.001, 0.002, 0.005, 0.01, 0.05, 0.1, 0.5]
 
 class MLP(nn.Module):
     def __init__(self):
@@ -49,8 +49,8 @@ class SAM(torch.optim.Optimizer):
         if zero_grad: self.zero_grad()
 
 def train_eval(tr, va, sam_rho=None, seed=0):
-    torch.manual_seed(seed)                      # одинаковая инициализация для Adam и SAM
-    sc = StandardScaler().fit(X[tr])             # scaler только по train-фолду, без утечки
+    torch.manual_seed(seed)
+    sc = StandardScaler().fit(X[tr])          # scaler только по обучающей части
     Xt, yt = torch.from_numpy(sc.transform(X[tr])), torch.from_numpy(y[tr])
     Xv, yv = torch.from_numpy(sc.transform(X[va])), torch.from_numpy(y[va])
     model = MLP()
@@ -74,24 +74,27 @@ def train_eval(tr, va, sam_rho=None, seed=0):
         return float(nn.functional.mse_loss(p, yv)), float(nn.functional.l1_loss(p, yv))
 
 folds = list(KFold(n_splits=5, shuffle=True, random_state=42).split(X))
-print("Подбор rho на фолде 0:")
-scores = {}
-for rho in RHOS:
-    m, a = train_eval(*folds[0], sam_rho=rho, seed=0)
-    scores[rho] = m
-    print(f"  rho={rho:<5} val MSE={m:.4f} MAE={a:.4f}")
-best = min(scores, key=scores.get)
-print("Лучший rho:", best)
-
-rows = []
+rows, sel_rows = [], []
 for k, (tr, va) in enumerate(folds):
+    # ВНУТРЕННИЙ сплит train-части фолда: подбор rho не касается внешней валидации
+    itr, iva = train_test_split(tr, test_size=0.2, random_state=42)
+    scores = {}
+    for rho in RHOS:
+        m, a = train_eval(itr, iva, sam_rho=rho, seed=0)
+        scores[rho] = m
+        sel_rows.append((k, rho, m, a))
+    best = min(scores, key=scores.get)
     ma, aa = train_eval(tr, va, None, seed=k)
     ms, sa = train_eval(tr, va, best, seed=k)
-    rows.append((ma, aa, ms, sa))
-    print(f"fold {k}: Adam MSE={ma:.4f} MAE={aa:.4f} | SAM MSE={ms:.4f} MAE={sa:.4f}")
+    rows.append((ma, aa, ms, sa, best))
+    print(f"fold {k}: rho*={best} | Adam MSE={ma:.4f} MAE={aa:.4f} | "
+          f"SAM MSE={ms:.4f} MAE={sa:.4f}")
+
 arr = np.array(rows)
 print("\nИтог (mean±std по 5 фолдам):")
 print(f"Adam: MSE={arr[:,0].mean():.4f}±{arr[:,0].std():.4f}  MAE={arr[:,1].mean():.4f}±{arr[:,1].std():.4f}")
 print(f"SAM : MSE={arr[:,2].mean():.4f}±{arr[:,2].std():.4f}  MAE={arr[:,3].mean():.4f}±{arr[:,3].std():.4f}")
 np.savetxt("lr2_results.csv", arr, delimiter=",",
-           header="adam_mse,adam_mae,sam_mse,sam_mae", comments="")
+           header="adam_mse,adam_mae,sam_mse,sam_mae,rho", comments="")
+np.savetxt("lr2_rho_selection.csv", np.array(sel_rows), delimiter=",",
+           header="fold,rho,inner_mse,inner_mae", comments="")

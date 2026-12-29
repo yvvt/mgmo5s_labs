@@ -1,0 +1,193 @@
+Microsoft Windows [Version 10.0.26300.10251]
+(c) Корпорация Майкрософт (Microsoft Corporation). Все права защищены.
+
+C:\Users\Vov>d: & cd "D:\bmstu\5semestr\mgmo"
+
+D:\bmstu\5semestr\mgmo>labs\Scripts\Activate
+
+(labs) D:\bmstu\5semestr\mgmo>python lr4.py
+загружено 8000/17000 (15s)
+загружено 16000/17000 (30s)
+D:\bmstu\5semestr\mgmo\labs\Lib\site-packages\pytorch_msssim\ssim.py:219: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.clone().detach() or sourceTensor.clone().detach().requires_grad_(True), rather than tensor.new_tensor(sourceTensor).
+  weights_tensor = X.new_tensor(weights)
+threads=8: 115 img/s
+threads=16: 127 img/s
+выбрано threads=16
+порог обрезания CLIP=0.2554
+
+=== lambda=0.005 ===
+lam=0.005  ep 1 val_loss=0.2112 MS-SSIM=0.7917 BPPkl=0.5970 (152s)
+lam=0.005  ep 2 val_loss=0.1800 MS-SSIM=0.8230 BPPkl=0.5949 (288s)
+lam=0.005  ep 3 val_loss=0.1686 MS-SSIM=0.8341 BPPkl=0.5508 (425s)
+lam=0.005  ep 4 val_loss=0.1542 MS-SSIM=0.8484 BPPkl=0.5263 (560s)
+lam=0.005  ep 5 val_loss=0.1445 MS-SSIM=0.8580 BPPkl=0.5008 (699s)
+lam=0.005  ep 6 val_loss=0.1423 MS-SSIM=0.8602 BPPkl=0.4898 (835s)
+lam=0.005  ep 7 val_loss=0.1330 MS-SSIM=0.8694 BPPkl=0.4866 (971s)
+lam=0.005  ep 8 val_loss=0.1260 MS-SSIM=0.8765 BPPkl=0.4915 (1106s)
+lam=0.005  ep 9 val_loss=0.1251 MS-SSIM=0.8773 BPPkl=0.4947 (1242s)
+lam=0.005  ep10 val_loss=0.1193 MS-SSIM=0.8832 BPPkl=0.4884 (1377s)
+lam=0.005  ep11 val_loss=0.1157 MS-SSIM=0.8867 BPPkl=0.4886 (1512s)
+lam=0.005  ep12 val_loss=0.1160 MS-SSIM=0.8865 BPPkl=0.4886 (1649s)
+lam=0.005  ep13 val_loss=0.1105 MS-SSIM=0.8919 BPPkl=0.4886 (1785s)
+lam=0.005  ep14 val_loss=0.1057 MS-SSIM=0.8969 BPPkl=0.5115 (1922s)
+lam=0.005  ep15 val_loss=0.1020 MS-SSIM=0.9006 BPPkl=0.5176 (2057s)
+lam=0.005  ep16 val_loss=0.1024 MS-SSIM=0.9001 BPPkl=0.5128 (2192s)
+lam=0.005  ep17 val_loss=0.0993 MS-SSIM=0.9032 BPPkl=0.5124 (2328s)
+lam=0.005  ep18 val_loss=0.0999 MS-SSIM=0.9027 BPPkl=0.5156 (2468s)
+lam=0.005  ep19 val_loss=0.0961 MS-SSIM=0.9065 BPPkl=0.5274 (2603s)
+lam=0.005  ep20 val_loss=0.0943 MS-SSIM=0.9084 BPPkl=0.5369 (2738s)
+lam=0.005  ep21 val_loss=0.0920 MS-SSIM=0.9107 BPPkl=0.5410 (2873s)
+lam=0.005  ep22 val_loss=0.0917 MS-SSIM=0.9111 BPPkl=0.5454 (3007s)
+Setting up [LPIPS] perceptual loss: trunk [alex], v[0.1], spatial [off]
+D:\bmstu\5semestr\mgmo\labs\Lib\site-packages\torchvision\models\_utils.py:208: UserWarning: The parameter 'pretrained' is deprecatedsince 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+D:\bmstu\5semestr\mgmo\labs\Lib\site-packages\torchvision\models\_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Loading model from: D:\bmstu\5semestr\mgmo\labs\Lib\site-packages\lpips\weights\v0.1\alex.pth
+D:\bmstu\5semestr\mgmo\labs\Lib\site-packages\lpips\lpips.py:107: FutureWarning: You are using `torch.load` with `weights_only=False`(the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data whichwill execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for moredetails). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  self.load_state_dict(torch.load(model_path, map_location='cpu'),strict=False)
+D:\bmstu\5semestr\mgmo\labs\Lib\site-packages\pytorch_msssim\ssim.py:219: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.clone().detach() or sourceTensor.clone().detach().requires_grad_(True), rather than tensor.new_tensor(sourceTensor).
+  weights_tensor = X.new_tensor(weights)
+
+=== lambda=0.02 ===
+lam=0.02   ep 1 val_loss=0.2214 MS-SSIM=0.7859 BPPkl=0.3654 (139s)
+lam=0.02   ep 2 val_loss=0.1831 MS-SSIM=0.8248 BPPkl=0.3950 (274s)
+lam=0.02   ep 3 val_loss=0.1647 MS-SSIM=0.8431 BPPkl=0.3940 (411s)
+lam=0.02   ep 4 val_loss=0.1564 MS-SSIM=0.8515 BPPkl=0.3928 (546s)
+lam=0.02   ep 5 val_loss=0.1459 MS-SSIM=0.8619 BPPkl=0.3888 (683s)
+lam=0.02   ep 6 val_loss=0.1384 MS-SSIM=0.8692 BPPkl=0.3787 (818s)
+lam=0.02   ep 7 val_loss=0.1364 MS-SSIM=0.8711 BPPkl=0.3723 (954s)
+lam=0.02   ep 8 val_loss=0.1288 MS-SSIM=0.8784 BPPkl=0.3626 (1089s)
+lam=0.02   ep 9 val_loss=0.1242 MS-SSIM=0.8830 BPPkl=0.3571 (1224s)
+lam=0.02   ep10 val_loss=0.1201 MS-SSIM=0.8868 BPPkl=0.3439 (1360s)
+lam=0.02   ep11 val_loss=0.1199 MS-SSIM=0.8867 BPPkl=0.3314 (1494s)
+lam=0.02   ep12 val_loss=0.1118 MS-SSIM=0.8947 BPPkl=0.3260 (1631s)
+lam=0.02   ep13 val_loss=0.1094 MS-SSIM=0.8971 BPPkl=0.3237 (1766s)
+lam=0.02   ep14 val_loss=0.1074 MS-SSIM=0.8991 BPPkl=0.3244 (1901s)
+lam=0.02   ep15 val_loss=0.1053 MS-SSIM=0.9012 BPPkl=0.3251 (2036s)
+lam=0.02   ep16 val_loss=0.1036 MS-SSIM=0.9029 BPPkl=0.3237 (2172s)
+lam=0.02   ep17 val_loss=0.1015 MS-SSIM=0.9049 BPPkl=0.3232 (2307s)
+lam=0.02   ep18 val_loss=0.1003 MS-SSIM=0.9062 BPPkl=0.3232 (2442s)
+lam=0.02   ep19 val_loss=0.0985 MS-SSIM=0.9078 BPPkl=0.3163 (2577s)
+lam=0.02   ep20 val_loss=0.0969 MS-SSIM=0.9094 BPPkl=0.3144 (2712s)
+lam=0.02   ep21 val_loss=0.0956 MS-SSIM=0.9107 BPPkl=0.3151 (2847s)
+lam=0.02   ep22 val_loss=0.0952 MS-SSIM=0.9112 BPPkl=0.3162 (2983s)
+Setting up [LPIPS] perceptual loss: trunk [alex], v[0.1], spatial [off]
+Loading model from: D:\bmstu\5semestr\mgmo\labs\Lib\site-packages\lpips\weights\v0.1\alex.pth
+
+=== lambda=0.06 ===
+lam=0.06   ep 1 val_loss=0.2186 MS-SSIM=0.7963 BPPkl=0.2481 (135s)
+lam=0.06   ep 2 val_loss=0.1802 MS-SSIM=0.8352 BPPkl=0.2560 (270s)
+lam=0.06   ep 3 val_loss=0.1614 MS-SSIM=0.8541 BPPkl=0.2584 (407s)
+lam=0.06   ep 4 val_loss=0.1507 MS-SSIM=0.8645 BPPkl=0.2535 (542s)
+lam=0.06   ep 5 val_loss=0.1438 MS-SSIM=0.8709 BPPkl=0.2440 (677s)
+lam=0.06   ep 6 val_loss=0.1383 MS-SSIM=0.8762 BPPkl=0.2412 (811s)
+lam=0.06   ep 7 val_loss=0.1329 MS-SSIM=0.8816 BPPkl=0.2417 (952s)
+lam=0.06   ep 8 val_loss=0.1284 MS-SSIM=0.8858 BPPkl=0.2371 (1088s)
+lam=0.06   ep 9 val_loss=0.1254 MS-SSIM=0.8887 BPPkl=0.2344 (1224s)
+lam=0.06   ep10 val_loss=0.1218 MS-SSIM=0.8920 BPPkl=0.2290 (1364s)
+lam=0.06   ep11 val_loss=0.1191 MS-SSIM=0.8945 BPPkl=0.2259 (1499s)
+lam=0.06   ep12 val_loss=0.1164 MS-SSIM=0.8970 BPPkl=0.2243 (1634s)
+lam=0.06   ep13 val_loss=0.1147 MS-SSIM=0.8989 BPPkl=0.2258 (1771s)
+lam=0.06   ep14 val_loss=0.1127 MS-SSIM=0.9008 BPPkl=0.2247 (1907s)
+lam=0.06   ep15 val_loss=0.1116 MS-SSIM=0.9017 BPPkl=0.2220 (2042s)
+lam=0.06   ep16 val_loss=0.1098 MS-SSIM=0.9036 BPPkl=0.2222 (2178s)
+lam=0.06   ep17 val_loss=0.1087 MS-SSIM=0.9047 BPPkl=0.2227 (2315s)
+lam=0.06   ep18 val_loss=0.1066 MS-SSIM=0.9067 BPPkl=0.2218 (2450s)
+lam=0.06   ep19 val_loss=0.1057 MS-SSIM=0.9076 BPPkl=0.2208 (2585s)
+lam=0.06   ep20 val_loss=0.1039 MS-SSIM=0.9093 BPPkl=0.2204 (2720s)
+lam=0.06   ep21 val_loss=0.1035 MS-SSIM=0.9099 BPPkl=0.2241 (2855s)
+lam=0.06   ep22 val_loss=0.1021 MS-SSIM=0.9113 BPPkl=0.2226 (2990s)
+Setting up [LPIPS] perceptual loss: trunk [alex], v[0.1], spatial [off]
+Loading model from: D:\bmstu\5semestr\mgmo\labs\Lib\site-packages\lpips\weights\v0.1\alex.pth
+
+=== lambda=0.15 ===
+lam=0.15   ep 1 val_loss=0.2444 MS-SSIM=0.7775 BPPkl=0.1462 (136s)
+lam=0.15   ep 2 val_loss=0.2040 MS-SSIM=0.8194 BPPkl=0.1559 (271s)
+lam=0.15   ep 3 val_loss=0.1754 MS-SSIM=0.8466 BPPkl=0.1469 (406s)
+lam=0.15   ep 4 val_loss=0.1625 MS-SSIM=0.8597 BPPkl=0.1479 (543s)
+lam=0.15   ep 5 val_loss=0.1577 MS-SSIM=0.8644 BPPkl=0.1479 (678s)
+lam=0.15   ep 6 val_loss=0.1499 MS-SSIM=0.8721 BPPkl=0.1466 (812s)
+lam=0.15   ep 7 val_loss=0.1440 MS-SSIM=0.8785 BPPkl=0.1497 (947s)
+lam=0.15   ep 8 val_loss=0.1390 MS-SSIM=0.8835 BPPkl=0.1499 (1083s)
+lam=0.15   ep 9 val_loss=0.1341 MS-SSIM=0.8885 BPPkl=0.1507 (1218s)
+lam=0.15   ep10 val_loss=0.1304 MS-SSIM=0.8924 BPPkl=0.1521 (1352s)
+lam=0.15   ep11 val_loss=0.1275 MS-SSIM=0.8957 BPPkl=0.1544 (1487s)
+lam=0.15   ep12 val_loss=0.1252 MS-SSIM=0.8982 BPPkl=0.1560 (1623s)
+lam=0.15   ep13 val_loss=0.1224 MS-SSIM=0.9013 BPPkl=0.1578 (1757s)
+lam=0.15   ep14 val_loss=0.1186 MS-SSIM=0.9045 BPPkl=0.1544 (1892s)
+lam=0.15   ep15 val_loss=0.1165 MS-SSIM=0.9067 BPPkl=0.1543 (2028s)
+lam=0.15   ep16 val_loss=0.1149 MS-SSIM=0.9085 BPPkl=0.1564 (2162s)
+lam=0.15   ep17 val_loss=0.1133 MS-SSIM=0.9101 BPPkl=0.1564 (2297s)
+lam=0.15   ep18 val_loss=0.1118 MS-SSIM=0.9114 BPPkl=0.1546 (2432s)
+lam=0.15   ep19 val_loss=0.1104 MS-SSIM=0.9130 BPPkl=0.1561 (2568s)
+lam=0.15   ep20 val_loss=0.1092 MS-SSIM=0.9143 BPPkl=0.1572 (2702s)
+lam=0.15   ep21 val_loss=0.1089 MS-SSIM=0.9149 BPPkl=0.1587 (2839s)
+lam=0.15   ep22 val_loss=0.1070 MS-SSIM=0.9165 BPPkl=0.1565 (2977s)
+Setting up [LPIPS] perceptual loss: trunk [alex], v[0.1], spatial [off]
+Loading model from: D:\bmstu\5semestr\mgmo\labs\Lib\site-packages\lpips\weights\v0.1\alex.pth
+
+=== lambda=0.4 ===
+lam=0.4    ep 1 val_loss=0.2493 MS-SSIM=0.7831 BPPkl=0.0808 (135s)
+lam=0.4    ep 2 val_loss=0.2164 MS-SSIM=0.8167 BPPkl=0.0827 (270s)
+lam=0.4    ep 3 val_loss=0.1939 MS-SSIM=0.8424 BPPkl=0.0909 (405s)
+lam=0.4    ep 4 val_loss=0.1842 MS-SSIM=0.8533 BPPkl=0.0938 (541s)
+lam=0.4    ep 5 val_loss=0.1735 MS-SSIM=0.8641 BPPkl=0.0941 (676s)
+lam=0.4    ep 6 val_loss=0.1684 MS-SSIM=0.8694 BPPkl=0.0945 (812s)
+lam=0.4    ep 7 val_loss=0.1667 MS-SSIM=0.8716 BPPkl=0.0956 (947s)
+lam=0.4    ep 8 val_loss=0.1600 MS-SSIM=0.8772 BPPkl=0.0931 (1081s)
+lam=0.4    ep 9 val_loss=0.1558 MS-SSIM=0.8807 BPPkl=0.0911 (1218s)
+lam=0.4    ep10 val_loss=0.1550 MS-SSIM=0.8817 BPPkl=0.0918 (1357s)
+lam=0.4    ep11 val_loss=0.1508 MS-SSIM=0.8865 BPPkl=0.0931 (1494s)
+lam=0.4    ep12 val_loss=0.1486 MS-SSIM=0.8897 BPPkl=0.0958 (1630s)
+lam=0.4    ep13 val_loss=0.1477 MS-SSIM=0.8903 BPPkl=0.0949 (1764s)
+lam=0.4    ep14 val_loss=0.1448 MS-SSIM=0.8937 BPPkl=0.0962 (1900s)
+lam=0.4    ep15 val_loss=0.1419 MS-SSIM=0.8964 BPPkl=0.0958 (2034s)
+lam=0.4    ep16 val_loss=0.1410 MS-SSIM=0.8971 BPPkl=0.0952 (2171s)
+lam=0.4    ep17 val_loss=0.1395 MS-SSIM=0.8997 BPPkl=0.0980 (2307s)
+lam=0.4    ep18 val_loss=0.1368 MS-SSIM=0.9021 BPPkl=0.0973 (2442s)
+lam=0.4    ep19 val_loss=0.1354 MS-SSIM=0.9037 BPPkl=0.0978 (2578s)
+lam=0.4    ep20 val_loss=0.1335 MS-SSIM=0.9063 BPPkl=0.0995 (2714s)
+lam=0.4    ep21 val_loss=0.1329 MS-SSIM=0.9069 BPPkl=0.0995 (2848s)
+lam=0.4    ep22 val_loss=0.1322 MS-SSIM=0.9079 BPPkl=0.1002 (2983s)
+Setting up [LPIPS] perceptual loss: trunk [alex], v[0.1], spatial [off]
+Loading model from: D:\bmstu\5semestr\mgmo\labs\Lib\site-packages\lpips\weights\v0.1\alex.pth
+
+=== lambda=1.0 ===
+lam=1.0    ep 1 val_loss=0.2812 MS-SSIM=0.7675 BPPkl=0.0487 (135s)
+lam=1.0    ep 2 val_loss=0.2409 MS-SSIM=0.8072 BPPkl=0.0481 (271s)
+lam=1.0    ep 3 val_loss=0.2231 MS-SSIM=0.8288 BPPkl=0.0519 (408s)
+lam=1.0    ep 4 val_loss=0.2107 MS-SSIM=0.8437 BPPkl=0.0544 (545s)
+lam=1.0    ep 5 val_loss=0.2022 MS-SSIM=0.8535 BPPkl=0.0557 (681s)
+lam=1.0    ep 6 val_loss=0.2003 MS-SSIM=0.8576 BPPkl=0.0579 (818s)
+lam=1.0    ep 7 val_loss=0.1938 MS-SSIM=0.8634 BPPkl=0.0572 (952s)
+lam=1.0    ep 8 val_loss=0.1924 MS-SSIM=0.8671 BPPkl=0.0594 (1087s)
+lam=1.0    ep 9 val_loss=0.1889 MS-SSIM=0.8702 BPPkl=0.0592 (1221s)
+lam=1.0    ep10 val_loss=0.1862 MS-SSIM=0.8727 BPPkl=0.0589 (1357s)
+lam=1.0    ep11 val_loss=0.1844 MS-SSIM=0.8741 BPPkl=0.0585 (1495s)
+lam=1.0    ep12 val_loss=0.1821 MS-SSIM=0.8774 BPPkl=0.0596 (1630s)
+lam=1.0    ep13 val_loss=0.1792 MS-SSIM=0.8807 BPPkl=0.0599 (1765s)
+lam=1.0    ep14 val_loss=0.1772 MS-SSIM=0.8832 BPPkl=0.0604 (1899s)
+lam=1.0    ep15 val_loss=0.1749 MS-SSIM=0.8850 BPPkl=0.0599 (2034s)
+lam=1.0    ep16 val_loss=0.1736 MS-SSIM=0.8863 BPPkl=0.0599 (2177s)
+lam=1.0    ep17 val_loss=0.1733 MS-SSIM=0.8887 BPPkl=0.0619 (2317s)
+lam=1.0    ep18 val_loss=0.1721 MS-SSIM=0.8895 BPPkl=0.0617 (2452s)
+lam=1.0    ep19 val_loss=0.1712 MS-SSIM=0.8905 BPPkl=0.0617 (2586s)
+lam=1.0    ep20 val_loss=0.1709 MS-SSIM=0.8920 BPPkl=0.0629 (2721s)
+lam=1.0    ep21 val_loss=0.1680 MS-SSIM=0.8928 BPPkl=0.0608 (2857s)
+lam=1.0    ep22 val_loss=0.1683 MS-SSIM=0.8936 BPPkl=0.0619 (2992s)
+Setting up [LPIPS] perceptual loss: trunk [alex], v[0.1], spatial [off]
+Loading model from: D:\bmstu\5semestr\mgmo\labs\Lib\site-packages\lpips\weights\v0.1\alex.pth
+Setting up [LPIPS] perceptual loss: trunk [alex], v[0.1], spatial [off]
+Loading model from: D:\bmstu\5semestr\mgmo\labs\Lib\site-packages\lpips\weights\v0.1\alex.pth
+
+Итог:
+  lam=0.005  BPPfile=0.3292 BPPkl=0.5454 MS-SSIM=0.9111 PSNR=23.07LPIPS=0.4235 clip=99.3% best_ep=22 время=50.3 мин
+  lam=0.02   BPPfile=0.3023 BPPkl=0.3162 MS-SSIM=0.9112 PSNR=22.84LPIPS=0.4139 clip=98.5% best_ep=22 время=49.9 мин
+  lam=0.06   BPPfile=0.2880 BPPkl=0.2226 MS-SSIM=0.9113 PSNR=22.84LPIPS=0.4206 clip=98.8% best_ep=22 время=50.0 мин
+  lam=0.15   BPPfile=0.2842 BPPkl=0.1565 MS-SSIM=0.9165 PSNR=23.27LPIPS=0.3941 clip=98.1% best_ep=22 время=49.8 мин
+  lam=0.4    BPPfile=0.2588 BPPkl=0.1002 MS-SSIM=0.9079 PSNR=22.66LPIPS=0.4023 clip=90.6% best_ep=22 время=49.9 мин
+  lam=1.0    BPPfile=0.2120 BPPkl=0.0608 MS-SSIM=0.8928 PSNR=22.02LPIPS=0.4305 clip=93.1% best_ep=21 время=50.0 мин
+Сохранено: lr4_results.csv/json, lr4_rd.png, lr4_recon_lam*.png, lr4_model_lam*.pt
+
+(labs) D:\bmstu\5semestr\mgmo>
