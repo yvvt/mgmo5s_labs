@@ -73,6 +73,7 @@ quantize_static("yolo_compressed_prep.onnx", "yolo_compressed_int8.onnx",
                 activation_type=QuantType.QUInt8,
                 weight_type=QuantType.QInt8,
                 calibrate_method=CalibrationMethod.MinMax,
+                reduce_range=True,   # CPU без VNNI: без этого U8S8 насыщается
                 nodes_to_exclude=head)
 print("Статическое INT8 (backbone int8, head fp32): yolo_compressed_int8.onnx")
 
